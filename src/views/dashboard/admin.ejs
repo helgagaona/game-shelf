@@ -1,4 +1,9 @@
 <%- include('../partials/header') %>
+  <%
+    const displayName = user.name?.trim() || 'User';
+    const roleName = user.role_name || 'unknown';
+    const roleLabel = roleName.charAt(0).toUpperCase() + roleName.slice(1);
+  %>
 <main>
 
   <!-- Profile -->
@@ -7,9 +12,9 @@
     <span class="profile-avatar profile-avatar--initials" role="img" aria-label="Profile initials">A</span>
     <div class="profile-details">
       <h5>Admin dashboard</h5>
-      <h2 id="profile-title">Admin Name</h2>
-      <p><span class="profile-role">Admin</span></p>
-      <p class="profile-email">admin@example.com</p>
+      <h2 id="profile-title"><%= displayName %></h2>
+      <p><span class="profile-role"><%= roleLabel %></span></p>
+      <p class="profile-email"><%= user.email %></p>
     </div>
     <div class="actions">
       <a class="secondary-btn" href="/games">View catalog</a>
@@ -27,7 +32,6 @@
       <div class="stat"><dt>Open damage reports</dt><dd>0</dd></div>
     </dl>
   </section>
-
   <!-- Needs attention -->
   <section aria-labelledby="attention-title">
     <h2 id="attention-title">Needs your attention</h2>

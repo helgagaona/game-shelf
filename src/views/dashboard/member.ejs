@@ -1,15 +1,19 @@
 <%- include('../partials/header') %>
+  <%
+  const displayName = user.name?.trim() || 'User';
+  const roleName = user.role_name || 'unknown';
+  const roleLabel = roleName.charAt(0).toUpperCase() + roleName.slice(1);
+  %>
 <main>
-
   <!-- Profile -->
   <section class="dashboard-profile" aria-labelledby="profile-title">
     <!-- Swap for <img class="profile-avatar" src="..." alt="..." width="96" height="96"> when there is a photo -->
     <span class="profile-avatar profile-avatar--initials" role="img" aria-label="Profile initials">M</span>
     <div class="profile-details">
       <h5>My dashboard</h5>
-      <h2 id="profile-title">Member Name</h2>
-      <p><span class="profile-role profile-role--member">Member</span></p>
-      <p class="profile-email">member@example.com</p>
+      <h2 id="profile-title"><%= displayName %></h2>
+      <p><span class="profile-role profile-role--member"><%= roleLabel %></span></p>
+      <p class="profile-email"><%= user.email %></p>
     </div>
     <div class="actions">
       <a class="primary-btn" href="/games">Browse the catalog</a>

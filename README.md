@@ -1,8 +1,20 @@
 ### Deployment Journal
+
+Live site: https://game-shelf-3tob.onrender.com
+
+### Week 11
+
+Implemented registration and login with role-based dashboards. After signing in, members see the member dashboard, while admins see the admin dashboard. Admins can also view the user list.
+
+**Local test accounts**
+- Admin: `admin@example.com`
+- Member: `member@example.com`
+- Password for both: `Testing 123`
+
+Use these test credentials only in development, never in production.
+
 #### Week 10
 Connected the game catalog to PostgreSQL by creating seed.sql with the categories, board_games, and game_copies tables and replacing the in-memory game data with SQL queries. Built admin pages to list, add, edit, and activate or deactivate categories and games, and hid deactivated items from the public catalog. Added token-based CSS layouts for the admin, staff, and member dashboards, the login and registration forms, and data tables, and added routes to test the views.
-
-https://game-shelf-3tob.onrender.com
 
 #### Week 9
 Added EJS views and connected them to Express routes. Implemented query-parameter sorting for the game catalog and centralized error handling.
@@ -162,7 +174,6 @@ Reviews may be moderated before they become visible to the community.
 - [Login](https://game-shelf-3tob.onrender.com/login)
 - [Registration](https://game-shelf-3tob.onrender.com/registration)
 - [Admin dashboard](https://game-shelf-3tob.onrender.com/admin)
-- [Staff dashboard](https://game-shelf-3tob.onrender.com/staff)
 - [Member dashboard](https://game-shelf-3tob.onrender.com/member)
 - [Manage categories](https://game-shelf-3tob.onrender.com/admin/categories)
 - [Add category](https://game-shelf-3tob.onrender.com/admin/categories/add-category)
@@ -224,7 +235,7 @@ Important relationships include:
 - Registration and login
 - Free loan requests
 - Loan approval, checkout, return, and inspection tracking
-- Member, staff, and admin dashboards
+- Member and admin dashboards
 - Reviews and basic moderation
 - PostgreSQL database
 - Deployment preparation for Render
@@ -255,30 +266,38 @@ Important relationships include:
 ## Suggested Project Structure
 
 ```text
-gameshelf/
-├── controllers/
-├── db/
-│   ├── pool.js
-│   ├── schema.sql
-│   └── seed.sql
-├── middleware/
-├── models/
+game-shelf/
 ├── public/
 │   ├── css/
-│   ├── images/
-│   └── js/
-├── routes/
-├── views/
-│   ├── layouts/
-│   ├── partials/
-│   ├── auth/
-│   ├── games/
-│   ├── loans/
-│   ├── staff/
-│   └── admin/
-├── app.js
+│   │   ├── base/
+│   │   ├── components/
+│   │   ├── layout/
+│   │   ├── tokens/
+│   │   └── utilities/
+│   └── images/
+│       └── games/
+├── src/
+│   ├── controllers/
+│   │   ├── catalog/
+│   │   ├── categories/
+│   │   ├── forms/
+│   │   └── games/
+│   ├── middleware/
+│   ├── models/
+│   │   ├── catalog/
+│   │   ├── forms/
+│   │   └── sql/
+│   ├── utils/
+│   └── views/
+│       ├── dashboard/
+│       ├── damage-reports/
+│       ├── errors/
+│       ├── forms/
+│       └── partials/
+├── server.js
+├── nodemon.json
 ├── package.json
-├── .env
+├── package-lock.json
 └── README.md
 ```
 
@@ -326,17 +345,12 @@ Possible future features include:
 
 ## Project Status
 
-GameShelf is currently in early implementation. The Express and EJS foundation is in place and deployed on Render, the public catalog and game detail pages read from PostgreSQL, and administrators can add, edit, activate, and deactivate categories and games, with deactivated items hidden from the public catalog. Layouts for the admin, staff, and member dashboards, the login and registration forms, and the custom error pages are built, but the dashboards still show placeholder content and the forms are not yet connected to user accounts.
-
-The next step is to implement authentication and sessions, and then continue with the remaining EJS templates: the loan list, loan details, and return pages, the user management pages, the game copies page, the damage report pages, and the 403 access-denied page.
+GameShelf is in active development. The public catalog and game details use PostgreSQL, and administrators can manage games and categories. Registration and login use bcrypt and PostgreSQL-backed sessions. New users default to the `member` role, and after login users see a dashboard based on their role. The admin user list reads from the database. Loan workflows and dashboard statistics are still incomplete, and admin routes need access controls before production use.
 
 The next development milestones are:
 
-- Implement registration, login, password hashing, and sessions
-- Finish the remaining EJS templates for loans, users, game copies, damage reports, and access denied
-- Add role-based authorization for member, staff, and admin routes
-- Build the loan request workflow with status history and the member loan pages
-- Add the staff tools for approvals, checkouts, returns, and damage reports
-- Add physical copy and user management for administrators
-- Connect the dashboards to live data
+- Add role-based authorization to admin and user-management routes
+- Build the loan request workflow and status history
+- Connect dashboard statistics to live data*
+- Complete game-copy and damage-report workflows
 - Add reviews, validation, and review moderation

@@ -52,6 +52,53 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_game_copies_game_copy
 -- Speeds up the "sort/filter by category" queries
 CREATE INDEX IF NOT EXISTS idx_board_games_category ON board_games(category_id);
 
+-- Users table for registration system
+CREATE TABLE IF NOT EXISTS roles (
+    id SERIAL PRIMARY KEY,
+    role_name VARCHAR(50) UNIQUE NOT NULL,
+    role_description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Seed the roles table with default roles
+INSERT INTO roles (role_name, role_description) VALUES
+    ('member', 'Standard member with basic access'),
+    ('admin', 'Administrator with full system access')
+ON CONFLICT (role_name) DO NOTHING;
+
+-- Create the users table with a foreign key reference to the roles table
+CREATE TABLE IF NOT EXISTS users (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role_id INTEGER REFERENCES roles(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Set the default role_id for new users to the "member" role
+DO $$
+DECLARE
+    member_role_id INTEGER;
+BEGIN
+    SELECT id INTO member_role_id
+    FROM roles
+    WHERE role_name = 'member';
+
+    IF member_role_id IS NULL THEN
+        RAISE EXCEPTION 'Required role "member" is missing';
+    END IF;
+
+    EXECUTE format(
+        'ALTER TABLE users ALTER COLUMN role_id SET DEFAULT %s',
+        member_role_id
+    );
+END $$;
+
+ALTER TABLE users ALTER COLUMN role_id SET NOT NULL;
+
+COMMIT;
 
 -- ---------------------------------------------------------------------------
 -- Categories
@@ -171,17 +218,3 @@ ON CONFLICT (game_id, copy_number) DO UPDATE
 SET condition = EXCLUDED.condition,
     availability_status = EXCLUDED.availability_status;
 
-COMMIT;
-
--- ---------------------------------------------------------------------------
--- Equivalent of your model functions (for reference / testing in psql)
--- ---------------------------------------------------------------------------
--- getAllBoardGames / getSortedBoardGames('available'):
---   SELECT g.*, c.name AS category FROM board_games g JOIN categories c ON c.id = g.category_id
---   ORDER BY g.available DESC;
--- getBoardGameById('CATAN'):
---   SELECT g.*, c.name AS category FROM board_games g JOIN categories c ON c.id = g.category_id
---   WHERE g.id = 'CATAN';
--- getBoardGamesByCategory('Strategy'):
---   SELECT g.*, c.name AS category FROM board_games g JOIN categories c ON c.id = g.category_id
---   WHERE LOWER(c.name) = LOWER('Strategy');

@@ -1,0 +1,57 @@
+<%- include('../../../partials/header') %>
+
+<main>
+  <section aria-labelledby="users-title">
+    <div class="list-header">
+      <div>
+        <h5>Admin</h5>
+        <h2 id="users-title">Users</h2>
+        <p>Choose each user's role. Changes are visual only and aren't saved yet.</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary-btn">Save changes</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table" aria-label="Users">
+        <thead>
+          <tr>
+            <th scope="col" class="col-number">ID</th>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (users.length === 0) { %>
+            <tr>
+              <td colspan="4">No users found.</td>
+            </tr>
+          <% } else { %>
+            <% users.forEach(user => { %>
+              <% const selectedRole = user.role || 'member'; %>
+              <tr>
+                <td class="col-number"><%= user.id %></td>
+                <td><%= user.name %></td>
+                <td><%= user.email %></td>
+                <td>
+                  <div class="row-actions" role="radiogroup" aria-label="Role for <%= user.name %>">
+                    <div class="form-check">
+                      <input type="radio" id="user-<%= user.id %>-member" name="role-<%= user.id %>" value="member" <%= selectedRole === 'member' ? 'checked' : '' %>>
+                      <label for="user-<%= user.id %>-member">Member</label>
+                    </div>
+                    <div class="form-check">
+                      <input type="radio" id="user-<%= user.id %>-admin" name="role-<%= user.id %>" value="admin" <%= selectedRole === 'admin' ? 'checked' : '' %>>
+                      <label for="user-<%= user.id %>-admin">Admin</label>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

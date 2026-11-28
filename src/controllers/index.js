@@ -12,11 +12,11 @@ const testErrorPage = (req, res, next) => {
     next(err);
 };
 
-const registrationPage = (req, res) => {
-    res.render('forms/registration', {
-        title: 'Registration',
-    });
-};
+// const registrationPage = (req, res) => {
+//     res.render('forms/registration', {
+//         title: 'Registration',
+//     });
+// };
 
 const loginPage = (req, res) => {
     res.render('forms/login', {
@@ -30,18 +30,7 @@ const adminDashboard = (req, res) => {
     });
 }
 
-const staffDashboard = (req, res) => {
-    res.render('dashboard/staff', {
-        title: 'Staff Dashboard',
-    });
-}
-const memberDashboard = (req, res) => {
-    res.render('dashboard/member', {
-        title: 'Member Dashboard',
-    });
-}
 
 
 
-
-export { homePage, testErrorPage, registrationPage, loginPage, adminDashboard, staffDashboard, memberDashboard };
+export { homePage, testErrorPage, loginPage, adminDashboard };

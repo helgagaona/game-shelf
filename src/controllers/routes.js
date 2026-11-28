@@ -23,7 +23,13 @@ import {
     activateGame
 } from '../controllers/games/games.js';
 
-import { homePage, testErrorPage, registrationPage, loginPage, adminDashboard, staffDashboard, memberDashboard} from '../controllers/index.js';
+import registrationRoutes, { showAllUsers } from './forms/registration.js';
+
+import { 
+    homePage, testErrorPage, adminDashboard} from '../controllers/index.js';
+
+import loginRoutes, { processLogout, showDashboard } from './forms/login.js';
+import { requireLogin } from '../middleware/auth.js';
 
 // Create a new router instance
 const router = Router();
@@ -44,13 +50,18 @@ router.get('/games', catalogPage);
 router.get('/games/:boardGameId', gameDetailPage);
 
 // Registration and Login Routes
-router.get('/registration', registrationPage);
-router.get('/login', loginPage);
+router.use('/registration', registrationRoutes);
+router.use('/login', loginRoutes);
 
 // User dashboard routes
-router.get('/admin', adminDashboard); // Admin dashboard route
-router.get('/staff', staffDashboard); // staff dashboard route
-router.get('/member', memberDashboard); // Member dashboard route
+
+
+// Admin Routes
+router.get('/admin/users', showAllUsers);
+
+// Authentication-related routes at root level
+router.get('/logout', processLogout);
+router.get('/dashboard', requireLogin, showDashboard);
 
 // Categories routes
 router.get('/admin/categories', categoriesListingPage); // Categories listing page route

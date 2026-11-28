@@ -31,11 +31,25 @@
   <div class="header-layout">
     <a class="site-logo" href="/">Gameshelf</a>
     <nav class="site-nav" aria-label="Main">
-      <a href="/games" aria-current="page">The catalog</a>
-      <a href="/#how-it-works">How to borrow</a>
-      <a href="/#community">Community</a>
-      <a href="/login">Login</a>
-      <a class="third-btn" href="/registration">Join</a>
+      <a href="/games">The catalog</a>
+
+      <!-- Only visible when logged in -->
+        <% if (isLoggedIn) { %>
+            <a href="/admin">Dashboard</a>
+            <a href="/admin/users">All Users</a>
+            <a href="/logout">Logout</a>
+        <% } %>
+
+      <!-- <a href="/admin">Admin Dashboard</a>
+      <a href="/member">Member Dashboard</a>
+      <a href="/staff">Staff Dashboard</a> -->
+
+      <!-- Only visible when NOT logged in -->
+        <% if (!isLoggedIn) { %>
+            <a href="/login">Login</a>
+            <a class="third-btn" href="/registration">Join</a>
+        <% } %>
+      
     </nav>
   </div>
 </header>
