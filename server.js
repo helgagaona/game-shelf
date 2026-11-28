@@ -29,6 +29,11 @@ const PORT = process.env.PORT || 3000;
 // Creates the Express application.
 const app = express();
 
+// Render terminates HTTPS at its proxy, so trust the forwarded protocol in production.
+if (NODE_ENV === 'production') {
+    app.set('trust proxy', 1);
+}
+
 // Initialize PostgreSQL session store
 const pgSession = connectPgSimple(session);
 
