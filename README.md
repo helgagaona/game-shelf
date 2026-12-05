@@ -17,7 +17,7 @@ The system is designed as a shared physical library. Members pick up and return 
 - Admin: `admin@example.com`
 - Staff: `staff@example.com`
 - Member: `member@example.com`
-
+- Password: Testing123
 Use these test credentials only in development, never in production.
 
 ## Current Status
