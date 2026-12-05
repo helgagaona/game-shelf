@@ -88,7 +88,9 @@ Planned:
 
 ### Seed Data
 
-`src/models/sql/seed.sql` runs on startup and is safe to re-run. It creates 7 categories, 11 board games, and 33 physical copies, plus the three roles and one test account per role. The test account passwords are stored as bcrypt hashes and are reapplied on every startup, so the documented credentials always work.
+`src/models/sql/seed.sql` runs on startup and is safe to re-run. It creates 7 categories, 11 board games, 33 physical copies, and the three roles.
+
+Test user accounts are not created by the seed file. They were registered through the sign-up form on the deployed site and their roles were assigned afterwards, so they live in the shared course database rather than in version control.
 
 ## User Roles
 
@@ -242,6 +244,7 @@ game-shelf/
 
 ## Known Limitations
 
+- Test user accounts are not created by `seed.sql`. They were registered by hand on the deployed site, so a fresh, empty database has no accounts until someone signs up.
 - Dashboard routes are not yet protected by role. Any visitor can reach the game, category, user, and comment management pages, and the role-update endpoint is not restricted to admins. This is the next item to fix.
 - The loan workflow is not implemented. There is no `loans` table, and the request-to-borrow page is a template with no route behind it.
 - The "Damage Reports", "All Requests", and "My Requests" links in the navigation point to pages that do not exist yet.
