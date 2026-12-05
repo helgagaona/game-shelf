@@ -1,3 +1,4 @@
+// TODO: REVIEW AND ADD COMMENTS
 import { Router } from 'express';
 import { body, validationResult } from 'express-validator';
 import bcrypt from 'bcrypt';
@@ -35,7 +36,7 @@ const registrationValidation = [
  * Display the registration form page.
  */
 const showRegistrationForm = (req, res) => {
-    // TODO: Render the registration form view (forms/registration/form)
+    // Render the registration form view (forms/registration/form)
     res.render('forms/registration', {
         title: 'User Registration'
     });
@@ -64,40 +65,40 @@ const processRegistration = async (req, res) => {
 }
 
     // Extract validated data from request body
-    // TODO: Destructure firstName, lastName, email, password from req.body
+    // Destructure firstName, lastName, email, password from req.body
     const { firstName, lastName, email, password } = req.body;
 
 
     try {
         // Check if email already exists in database
-        // TODO: Call emailExists(email) and store the result in a variable
+        // Call emailExists(email) and store the result in a variable
         const emailAlreadyExists = await emailExists(email);
 
         if (emailAlreadyExists) {
-            // TODO: Log message: 'Email already registered'
+            // Log message: 'Email already registered'
             console.log('Email already registered');
-            // TODO: Redirect back to /registration
+            // Redirect back to /registration
             res.redirect('/registration');
             return;
         }
 
         // Hash the password before saving to database
-        // TODO: Use bcrypt.hash(password, 10) to hash the password
+        // Use bcrypt.hash(password, 10) to hash the password
         const hashedPassword = await bcrypt.hash(password, 10);
-        // TODO: Store the result in a variable called hashedPassword
+        // Store the result in a variable called hashedPassword
         // const hashedPassword = await bcrypt.hash(password, 10);
 
         // Save user to database with hashed password
-        // TODO: Call saveUser(firstName, lastName, email, hashedPassword)
+        // Call saveUser(firstName, lastName, email, hashedPassword)
         await saveUser(firstName, lastName, email, hashedPassword);
 
-        // TODO: Log success message to console
+        // Log success message to console
         console.log('User registered successfully');
         res.redirect('/login');
         } catch (error) {
-            // TODO: Log the error to console
+            // Log the error to console
             console.error('Error during registration:', error);
-            // TODO: Redirect back to /registration
+            // Redirect back to /registration
             res.redirect('/registration');
     }
 };

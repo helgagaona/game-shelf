@@ -11,8 +11,10 @@ const requireLogin = (req, res, next) => {
         next();
     } else {
         // User is not authenticated - redirect to login
+        console.log('User not authenticated, redirecting to login');
         res.redirect('/login');
     }
 };
 
 export { requireLogin };
+

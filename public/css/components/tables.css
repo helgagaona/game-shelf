@@ -1,22 +1,6 @@
 /* components/tables.css: list pages (title bar, data table, status badge, row actions).
    Reusable for categories, games, users and loans. Built only from tokens. */
 
-/* Title bar: heading on the left, "Add" button on the right */
-.list-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-4) var(--space-6);
-
-    h2 {
-        margin-bottom: 0;
-    }
-
-    p {
-        margin: var(--space-2) 0 0;
-    }
-}
 
 /* Scrolls sideways inside itself on narrow screens instead of breaking the page */
 .table-wrap {

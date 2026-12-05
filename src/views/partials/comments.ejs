@@ -1,0 +1,37 @@
+<%
+  const gameComments = locals.comments || [];
+%>
+<section class="panel" aria-labelledby="comments-title">
+  <h2 id="comments-title">Comments</h2>
+  <p>Share your thoughts about <%= boardGame.title %>.</p>
+
+  <% if (isLoggedIn) { %>
+    <form class="form" action="/games/<%= boardGame.id %>/comments" method="POST">
+      <div class="form-field">
+        <label for="comment-content">Add a comment</label>
+        <textarea id="comment-content" name="content" rows="4" maxlength="1000" required></textarea>
+      </div>
+      <div class="actions">
+        <button type="submit" class="primary-btn">Post comment</button>
+      </div>
+    </form>
+  <% } else { %>
+    <p><a class="link" href="/login">Log in</a> to leave a comment.</p>
+  <% } %>
+
+  <% if (gameComments.length === 0) { %>
+    <p class="empty-state">No comments yet. Be the first to share your thoughts.</p>
+  <% } else { %>
+    <div class="comments-list">
+      <% gameComments.forEach(comment => { %>
+        <article class="panel">
+          <h3><%= comment.authorName %></h3>
+          <% if (comment.createdAt) { %>
+            <time datetime="<%= new Date(comment.createdAt).toISOString() %>"><%= new Date(comment.createdAt).toLocaleString() %></time>
+          <% } %>
+          <p><%= comment.content %></p>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</section>

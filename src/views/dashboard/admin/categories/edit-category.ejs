@@ -5,7 +5,7 @@
     <h2 id="category-title"><%= category.name %></h2>
     <p>Categories group games in the catalog, such as Strategy or Party.</p>
 
-    <form class="form" action="/admin/categories/<%= category.id %>" method="post" novalidate>
+    <form class="form" action="/dashboard/categories/<%= category.id %>" method="post" novalidate>
 
       <div class="form-field">
         <label for="name">Give the category a new Name</label>
@@ -29,7 +29,7 @@
 
       <div class="actions">
         <button type="submit" class="primary-btn">Save category</button>
-        <a class="secondary-btn" href="/admin/categories">Cancel</a>
+        <a class="secondary-btn" href="/dashboard/categories">Cancel</a>
       </div>
     </form>
   </section>

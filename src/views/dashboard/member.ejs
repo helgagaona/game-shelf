@@ -1,7 +1,7 @@
 <%- include('../partials/header') %>
   <%
-  const displayName = user.name?.trim() || 'User';
-  const roleName = user.role_name || 'unknown';
+  const displayName = user.name?.trim() || 'Welcome User';
+  const roleName = user.role_name || 'Role Unknown';
   const roleLabel = roleName.charAt(0).toUpperCase() + roleName.slice(1);
   %>
 <main>
@@ -15,9 +15,7 @@
       <p><span class="profile-role profile-role--member"><%= roleLabel %></span></p>
       <p class="profile-email"><%= user.email %></p>
     </div>
-    <div class="actions">
-      <a class="primary-btn" href="/games">Browse the catalog</a>
-    </div>
+    <a class="secondary-btn" href="/profile">Edit my Profile</a>
   </section>
 
   <!-- My numbers -->
@@ -65,15 +63,6 @@
       </article>
 
     </div>
-  </section>
-
-  <!-- Shortcuts -->
-  <section aria-labelledby="shortcuts-title">
-    <h2 id="shortcuts-title">Shortcuts</h2>
-    <ul class="dashboard-links">
-      <li><a class="link" href="/loans">All my loans and requests</a></li>
-      <li><a class="link" href="/games">Browse the catalog</a></li>
-    </ul>
   </section>
 
 </main>

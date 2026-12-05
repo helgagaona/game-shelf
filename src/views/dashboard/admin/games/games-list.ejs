@@ -9,7 +9,7 @@
         <p>Manage the catalog. Hide a game instead of deleting it.</p>
       </div>
       <div class="actions">
-        <a class="primary-btn" href="/admin/games/add-game">Add game</a>
+        <a class="primary-btn" href="/dashboard/games/add-game">Add game</a>
       </div>
     </div>
 
@@ -44,8 +44,8 @@
             <td><span class="status-badge <%= game.isActive ? '' : 'status-badge--inactive' %>"><%= game.isActive ? 'Active' : 'Inactive' %></span></td>
             <td>
               <div class="row-actions">
-                <a class="link" href="/admin/games/<%= game.id %>/edit">Edit</a>
-                <form action="/admin/games/<%= game.id %>/<%= game.isActive ? 'deactivate' : 'activate' %>" method="post">
+                <a class="link" href="/dashboard/games/<%= game.id %>/edit">Edit</a>
+                <form action="/dashboard/games/<%= game.id %>/<%= game.isActive ? 'deactivate' : 'activate' %>" method="post">
                   <button type="submit" class="link-btn"><%= game.isActive ? 'Deactivate' : 'Activate' %></button>
                 </form>
               </div>

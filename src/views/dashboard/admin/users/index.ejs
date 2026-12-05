@@ -7,13 +7,12 @@
         <h5>Admin</h5>
         <h2 id="users-title">Users</h2>
         <p>Choose each user's role. Changes are visual only and aren't saved yet.</p>
-      </div>
-      <div class="actions">
-        <button type="button" class="primary-btn">Save changes</button>
-      </div>
+      </div>      
     </div>
-
-    <div class="table-wrap">
+  
+    <form method="POST" action="/dashboard/users/roles">
+           
+      <div class="table-wrap">
       <table class="data-table" aria-label="Users">
         <thead>
           <tr>
@@ -38,12 +37,19 @@
                 <td>
                   <div class="row-actions" role="radiogroup" aria-label="Role for <%= user.name %>">
                     <div class="form-check">
-                      <input type="radio" id="user-<%= user.id %>-member" name="role-<%= user.id %>" value="member" <%= selectedRole === 'member' ? 'checked' : '' %>>
-                      <label for="user-<%= user.id %>-member">Member</label>
+                      <input type="radio" id="roles[<%= user.id %>]-member" name="roles[user_<%= user.id %>]" value="member" <%= selectedRole === 'member' ? 'checked' : '' %>>
+                      
+                      <label for="roles[<%= user.id %>]-member">Member</label>
                     </div>
                     <div class="form-check">
-                      <input type="radio" id="user-<%= user.id %>-admin" name="role-<%= user.id %>" value="admin" <%= selectedRole === 'admin' ? 'checked' : '' %>>
-                      <label for="user-<%= user.id %>-admin">Admin</label>
+                      <input type="radio" id="roles[<%= user.id %>]-staff" name="roles[user_<%= user.id %>]" value="staff" <%= selectedRole === 'staff' ? 'checked' : '' %>>
+                      
+                      <label for="roles[<%= user.id %>]-staff">Staff</label>
+                    </div>
+                    <div class="form-check">
+                      <input type="radio" id="roles[<%= user.id %>]-admin" name="roles[user_<%= user.id %>]" value="admin" <%= selectedRole === 'admin' ? 'checked' : '' %>>
+                      
+                      <label for="roles[<%= user.id %>]-admin">Admin</label>
                     </div>
                   </div>
                 </td>
@@ -52,6 +58,10 @@
           <% } %>
         </tbody>
       </table>
-    </div>
+      </div>
+      <div class="actions save-btn">
+        <button type="submit" class="primary-btn">Save changes</button>
+      </div>
+    </form>
   </section>
 </main>

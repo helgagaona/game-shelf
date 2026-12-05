@@ -63,7 +63,10 @@ const addLocalVariables = (req, res, next) => {
     if (req.session && req.session.user) {
         res.locals.isLoggedIn = true;
     }
-    
+    // Convenience variable for user role based on session state
+    res.locals.userRole = req.session?.user?.role_name || 'guest';
+
+
     // Continue to the next middleware or route handler
     next();
 };

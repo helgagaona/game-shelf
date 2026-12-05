@@ -74,9 +74,6 @@ app.use(express.json());
 /* Global Middleware */
 app.use(addLocalVariables); // Adds common variables to res.locals for all templates
 
-// Parses incoming requests with URL-encoded payloads (like form submissions) and makes the data available in req.body.
-app.use(express.urlencoded({ extended: true }));
-
 /* Routes Middleware*/
 // Mounts the routes defined in src/controllers/routes.js
 app.use('/', routes);

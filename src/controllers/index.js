@@ -1,3 +1,4 @@
+
 // Route handlers for static pages
 
 const homePage = (req, res) => {
@@ -6,31 +7,13 @@ const homePage = (req, res) => {
     });
 };
 
+// TODO: REMOVE IN PRODUCTION
 const testErrorPage = (req, res, next) => {
     const err = new Error('This is a test error');
     err.status = 500;
     next(err);
 };
 
-// const registrationPage = (req, res) => {
-//     res.render('forms/registration', {
-//         title: 'Registration',
-//     });
-// };
-
-const loginPage = (req, res) => {
-    res.render('forms/login', {
-        title: 'Login',
-    });
-};
-
-const adminDashboard = (req, res) => {
-    res.render('dashboard/admin', {
-        title: 'Admin Dashboard',
-    });
-}
 
 
-
-
-export { homePage, testErrorPage, loginPage, adminDashboard };
+export { homePage, testErrorPage};

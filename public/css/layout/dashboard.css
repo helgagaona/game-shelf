@@ -55,3 +55,13 @@
     padding: 0;
     list-style: none;
 }
+
+.table-wrap {
+    margin-bottom: var(--space-6);
+}
+.list-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    justify-content: space-between;
+}

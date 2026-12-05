@@ -33,23 +33,32 @@
     <nav class="site-nav" aria-label="Main">
       <a href="/games">The catalog</a>
 
-      <!-- Only visible when logged in -->
+      <!-- Only visible to staff and admin -->
+        <% if (userRole === 'staff' || userRole === 'admin') { %>
+            <a href="/dashboard/damage-reports">Damage Reports</a>
+            <a href="/dashboard/categories">All Categories</a>
+            <a href="/dashboard/games">All Games</a>
+            <a href="/dashboard/all-requests">All Requests</a>
+            <a href="/dashboard/all-comments">All Comments</a>
+        <% } %>
+        <!-- Only visible to admin -->
+        <% if (userRole === 'admin') { %>
+            <a href="/dashboard/users">All Users</a>
+        <% } %>
+        
+        <!-- Only visible when logged in -->
         <% if (isLoggedIn) { %>
-            <a href="/admin">Dashboard</a>
-            <a href="/admin/users">All Users</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/dashboard/my-loans">My Requests</a>
             <a href="/logout">Logout</a>
         <% } %>
-
-      <!-- <a href="/admin">Admin Dashboard</a>
-      <a href="/member">Member Dashboard</a>
-      <a href="/staff">Staff Dashboard</a> -->
 
       <!-- Only visible when NOT logged in -->
         <% if (!isLoggedIn) { %>
             <a href="/login">Login</a>
             <a class="third-btn" href="/registration">Join</a>
         <% } %>
-      
+        
     </nav>
   </div>
 </header>

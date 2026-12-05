@@ -22,8 +22,12 @@
                 <p><strong>Category</strong> <span><%= boardGame.category %></span></p>
                 <p><strong>Available</strong> <span><%= boardGame.available %></span></p>
             </div>
+            <div class="game-actions">
+                <a class="primary-btn" href="/loans/new/<%= boardGame.id %>">Request to borrow</a>
+            </div>
         </div>
     </article>
 
+<%- include('partials/comments') %>
 </main>
 <%- include('partials/footer') %>

@@ -3,7 +3,7 @@ import { Router } from 'express';
 
 // Bring the functions needed
 import { addLocalVariables } from '../middleware/global.js';
-import { catalogPage, gameDetailPage } from '../controllers/catalog/catalog.js';
+import { catalogPage, gameDetailPage } from './catalog/catalog.js';
 import {
     categoriesListingPage,
     categoriesAddPage,
@@ -26,10 +26,13 @@ import {
 import registrationRoutes, { showAllUsers } from './forms/registration.js';
 
 import { 
-    homePage, testErrorPage, adminDashboard} from '../controllers/index.js';
+    homePage, testErrorPage} from '../controllers/index.js';
 
 import loginRoutes, { processLogout, showDashboard } from './forms/login.js';
 import { requireLogin } from '../middleware/auth.js';
+
+import { updateUserRoleHandler } from '../controllers/users/roles.js';
+import { allCommentsPage, submitComment, deleteCommentHandler } from '../controllers/catalog/comments.js';
 
 // Create a new router instance
 const router = Router();
@@ -54,36 +57,43 @@ router.use('/registration', registrationRoutes);
 router.use('/login', loginRoutes);
 
 // User dashboard routes
-
+router.get('/dashboard/all-comments', requireLogin, allCommentsPage);
 
 // Admin Routes
-router.get('/admin/users', showAllUsers);
+router.get('/dashboard/users', showAllUsers);
 
 // Authentication-related routes at root level
 router.get('/logout', processLogout);
 router.get('/dashboard', requireLogin, showDashboard);
 
 // Categories routes
-router.get('/admin/categories', categoriesListingPage); // Categories listing page route
-router.get('/admin/categories/add-category', categoriesAddPage); // Route to add a new category
-router.get('/admin/categories/:id/edit', categoriesEditPage); // Route to edit a category
+router.get('/dashboard/categories', categoriesListingPage); // Categories listing page route
+router.get('/dashboard/categories/add-category', categoriesAddPage); // Route to add a new category
+router.get('/dashboard/categories/:id/edit', categoriesEditPage); // Route to edit a category
 
 // categories form actions (POST)
-router.post('/admin/categories', createCategory);
-router.post('/admin/categories/:id', editCategory);
-router.post('/admin/categories/:id/deactivate', deactivateCategory);
-router.post('/admin/categories/:id/activate', activateCategory);
+router.post('/dashboard/categories', createCategory);
+router.post('/dashboard/categories/:id', editCategory);
+router.post('/dashboard/categories/:id/deactivate', deactivateCategory);
+router.post('/dashboard/categories/:id/activate', activateCategory);
 
 // Game routes
-router.get('/admin/games', gamesListingPage); // Games listing page route
-router.get('/admin/games/add-game', gamesAddPage); // Route to add a new game
-router.get('/admin/games/:id/edit', gamesEditPage); // Route to edit a game
+router.get('/dashboard/games', gamesListingPage); // Games listing page route
+router.get('/dashboard/games/add-game', gamesAddPage); // Route to add a new game
+router.get('/dashboard/games/:id/edit', gamesEditPage); // Route to edit a game
 
 // games form actions (POST)
-router.post('/admin/games', createGame);
-router.post('/admin/games/:id', editGame);
-router.post('/admin/games/:id/deactivate', deactivateGame);
-router.post('/admin/games/:id/activate', activateGame);
+router.post('/dashboard/games', createGame);
+router.post('/dashboard/games/:id', editGame);
+router.post('/dashboard/games/:id/deactivate', deactivateGame);
+router.post('/dashboard/games/:id/activate', activateGame);
+
+// Route to submit a comment for a specific game
+router.post('/games/:boardGameId/comments', requireLogin, submitComment); // Route to submit a comment for a specific game
+// Route to update user roles
+router.post('/dashboard/users/roles', updateUserRoleHandler); 
+// Route to delete a comment
+router.post('/dashboard/comments/:commentId/delete', requireLogin, deleteCommentHandler); 
 
 // Route to trigger test error
 router.get('/test-error', testErrorPage);

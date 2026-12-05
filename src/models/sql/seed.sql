@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS roles (
 -- Seed the roles table with default roles
 INSERT INTO roles (role_name, role_description) VALUES
     ('member', 'Standard member with basic access'),
+    ('staff', 'Staff member with elevated privileges'),
     ('admin', 'Administrator with full system access')
 ON CONFLICT (role_name) DO NOTHING;
 
@@ -76,6 +77,31 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- ---------------------------------------------------------------------------
+-- Test accounts
+-- One account per role so every permission level can be checked.
+-- The password for all three is P@$$w0rd!, stored as a bcrypt hash: bcrypt
+-- hashes are produced in Node, not in SQL, so this one was generated once with
+-- bcrypt.hash('P@$$w0rd!', 10) and pasted here as a literal.
+-- role_id is looked up by name so the script never depends on id numbers.
+-- ---------------------------------------------------------------------------
+
+INSERT INTO users (name, email, password, role_id) VALUES
+    ('Admin User', 'admin@example.com',
+     '$2b$10$OvHLe.rPaq0cHR9BKeTwlOU90Fo.xM1Q.xhBRQtHz/LBso6guesLu',
+     (SELECT id FROM roles WHERE role_name = 'admin')),
+
+    ('Staff User', 'staff@example.com',
+     '$2b$10$OvHLe.rPaq0cHR9BKeTwlOU90Fo.xM1Q.xhBRQtHz/LBso6guesLu',
+     (SELECT id FROM roles WHERE role_name = 'staff')),
+
+    ('Member User', 'member@example.com',
+     '$2b$10$OvHLe.rPaq0cHR9BKeTwlOU90Fo.xM1Q.xhBRQtHz/LBso6guesLu',
+     (SELECT id FROM roles WHERE role_name = 'member'))
+ON CONFLICT (email) DO UPDATE
+    SET password = EXCLUDED.password,
+        role_id  = EXCLUDED.role_id;
 
 -- Set the default role_id for new users to the "member" role
 DO $$
@@ -97,6 +123,15 @@ BEGIN
 END $$;
 
 ALTER TABLE users ALTER COLUMN role_id SET NOT NULL;
+
+CREATE TABLE IF NOT EXISTS comments (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    game_id VARCHAR(50) NOT NULL REFERENCES board_games(id) ON DELETE CASCADE,
+    content TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    active BOOLEAN NOT NULL DEFAULT TRUE
+);
 
 COMMIT;
 
@@ -217,4 +252,5 @@ INSERT INTO game_copies (game_id, copy_number, condition, availability_status) V
 ON CONFLICT (game_id, copy_number) DO UPDATE
 SET condition = EXCLUDED.condition,
     availability_status = EXCLUDED.availability_status;
+
 

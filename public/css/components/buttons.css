@@ -59,4 +59,5 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-4) var(--space-6);
+    justify-content: flex-end;
 }

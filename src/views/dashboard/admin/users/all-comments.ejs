@@ -1,0 +1,68 @@
+<%- include('../../../partials/header') %>
+
+<main>
+  <section aria-labelledby="comments-title">
+    <div class="list-header">
+      <div>
+        <h5>Admin · Games</h5>
+        <h2 id="comments-title">Game comments</h2>
+        <div class="list-info">
+          <p>Review comments, control whether they are published, or delete them.</p>
+          <h5>Total comments: <span id="total-comments"><%= totalComments %></span></h5>
+        </div>
+      </div>
+    </div>
+      <div class="table-wrap">
+        <table class="data-table" aria-label="All game comments">
+          <thead>
+            <tr>
+              <th scope="col">Game</th>
+              <th scope="col">Author</th>
+              <th scope="col">Comment</th>
+              <th scope="col">Date</th>
+              <th scope="col">Status</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (allComments.length === 0) { %>
+              <tr>
+                <td colspan="7">No comments found.</td>
+              </tr>
+            <% } else { %>
+              <% allComments.forEach(comment => { %>
+                <tr>
+                  <td><%= comment.gameTitle %></td>
+                  <td><%= comment.authorName %></td>
+                  <td><%= comment.content %></td>
+                  <td>
+                    <% if (comment.createdAt) { %>
+                      <time datetime="<%= new Date(comment.createdAt).toISOString() %>"><%= new Date(comment.createdAt).toLocaleString() %></time>
+                    <% } %>
+                  </td>
+                  <td>
+                    <span class="status-badge <%= comment.active ? '' : 'status-badge--inactive' %>">
+                      <%= comment.active ? 'Published' : 'Unpublished' %>
+                    </span>
+                  </td>
+                  <td>
+                    <div class="row-actions">
+                      <form action="/dashboard/comments/<%= comment.id %>/<%= comment.active ? 'unpublish' : 'publish' %>" method="post">
+                        <button type="submit" class="link-btn"><%= comment.active ? 'Unpublish' : 'Publish' %></button>
+                      </form>
+                      <form action="/dashboard/comments/<%= comment.id %>/delete" method="post">
+                        <button type="submit" class="link-btn">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+  </section>
+</main>
+<%- include('../../../partials/footer') %>
+</body>
+</html>

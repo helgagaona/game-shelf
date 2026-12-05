@@ -1,3 +1,4 @@
+// TODO: REVIEW AND ADD COMMENTS
 import { getAllGames, getGameById, addGame, updateGame, setGameActive } from '../../models/catalog/games.js';
 import { getAllCategories } from '../../models/catalog/categories.js';
 
@@ -71,7 +72,7 @@ const editGame = async (req, res, next) => {
         err.status = 404;
         return next(err);
     }
-    res.redirect('/admin/games');
+    res.redirect('/dashboard/games');
 };
 
 // Creates the handlers that hide (false) or show (true) a game
@@ -82,10 +83,12 @@ const changeActive = (isActive) => async (req, res, next) => {
         err.status = 404;
         return next(err);
     }
-    res.redirect('/admin/games');
+    res.redirect('/dashboard/games');
 };
 
 const deactivateGame = changeActive(false);
 const activateGame = changeActive(true);
+
+
 
 export { gamesListingPage, gamesAddPage, gamesEditPage, createGame, editGame, deactivateGame, activateGame };

@@ -1,10 +1,14 @@
 import { getBoardGameById, getSortedBoardGames } from '../../models/catalog/catalog.js';
+import { getCommentsByGameId, addComment } from '../../models/catalog/comments.js';
+
+// ROUTE HANDLERS FOR CATALOG PAGES
 
 // Route handler for the game catalog list page
 const catalogPage = async (req, res) => {
     const sortBy = req.query.sort || 'available';
     const boardGames = await getSortedBoardGames(sortBy);
-
+    
+    // Render the catalog template with the retrieved board games and current sort option
     res.render('games', {
         title: 'Game Shelf',
         boardGames,
@@ -24,11 +28,14 @@ const gameDetailPage = async (req, res, next) => {
         return next(err);
     }
 
+    const comments = await getCommentsByGameId(boardGameId);
+
     // Render the game detail template
     res.render('game-detail', {
         title: `${boardGame.id} - ${boardGame.title}`,
-        boardGame,
+        boardGame, comments,
     });
 };
+
 
 export { catalogPage, gameDetailPage };

@@ -1,269 +1,207 @@
-### Deployment Journal
-
-Live site: https://game-shelf-3tob.onrender.com
-
-### Week 11
-
-Implemented registration and login with role-based dashboards. After signing in, members see the member dashboard, while admins see the admin dashboard. Admins can also view the user list.
-
-**Local test accounts**
-- Admin: `admin@example.com`
-- Member: `member@example.com`
-- Password for both: `Testing 123`
-
-Use these test credentials only in development, never in production.
-
-#### Week 10
-Connected the game catalog to PostgreSQL by creating seed.sql with the categories, board_games, and game_copies tables and replacing the in-memory game data with SQL queries. Built admin pages to list, add, edit, and activate or deactivate categories and games, and hid deactivated items from the public catalog. Added token-based CSS layouts for the admin, staff, and member dashboards, the login and registration forms, and data tables, and added routes to test the views.
-
-#### Week 9
-Added EJS views and connected them to Express routes. Implemented query-parameter sorting for the game catalog and centralized error handling.
-
-#### Week 8
-Set up the Express development environment by installing Node.js and Nodemon, creating server.js, configuring the server port and environment variables, and adding a route handler for the home page.
-
 # GameShelf
 
-GameShelf is a free, community-centered board game library. Members can discover board games, read community reviews, request loans, and return games after playing them. Library staff manage requests, checkouts, returns, and game condition, while administrators manage the catalog, users, categories, and community content.
+GameShelf is a free, community-centered board game library. Members discover board games, read community comments, request loans, and return games after playing them. Library staff manage requests, checkouts, returns, and game condition, while administrators manage the catalog, users, categories, and community content.
+
+Live site: https://game-shelf-3tob.onrender.com
 
 > GameShelf helps a community discover, borrow, and share board games for free.
 
 ## Project Purpose
 
-Board games can be expensive, and people may not know whether they will enjoy a game before buying it. GameShelf gives community members a way to try different board games without purchasing them. The application also encourages people to share recommendations and discover games through community reviews.
+Board games can be expensive, and people may not know whether they will enjoy a game before buying it. GameShelf gives community members a way to try different board games without purchasing them. The application also encourages people to share recommendations and discover games through community comments.
 
-The system is designed as a shared physical library. Members pick up and return games at a designated library location. Payments, shipping, and loans between individual users are outside the initial project scope.
+The system is designed as a shared physical library. Members pick up and return games at a designated library location. Payments, shipping, and loans between individual users are outside the project scope.
 
-## Core Features
+## Test Accounts
 
-- Browse a catalog of board games
-- Search and filter games by category, difficulty, and player count
-- View detailed information about each game
-- Create an account and sign in securely
-- Request free game loans
-- View current loans, pending requests, and loan history
-- Track a loan through multiple statuses
-- Write, edit, and delete personal reviews
-- Approve or reject requests as library staff
-- Record checkouts and returns
-- Inspect returned games and report damage or missing pieces
-- Manage games, categories, copies, users, roles, and reviews as an administrator
-- Provide separate dashboards for members, library staff, and administrators
+- Admin: `admin@example.com`
+- Staff: `staff@example.com`
+- Member: `member@example.com`
+
+Use these test credentials only in development, never in production.
+
+## Current Status
+
+| Feature | Who can use it | Status |
+|---|---|---|
+| Browse the catalog, sort games, view game details | Everyone | Built |
+| Register, sign in, sign out | Everyone | Built |
+| Role-based dashboards | Member, Staff, Admin | Built |
+| Post a comment on a game | Members | Built |
+| Edit or delete their own comments | Members | Planned |
+| Add, edit, and deactivate games and categories | Staff, Admin | Built |
+| View every comment and delete one | Admin | Built |
+| Flag or hide comments, reply to comments | Staff, Admin | Planned |
+| View users and change their roles | Admin | Built |
+| Role-based protection on dashboard routes | — | Planned |
+| Request to borrow a game | Members | Planned |
+| Approve or deny a request | Staff, Admin | Planned |
+| Record checkout, return, and condition inspection | Staff, Admin | Planned |
+| Report damage or missing pieces | Staff, Admin | Planned |
+| Live dashboard statistics | Member, Staff, Admin | Planned |
+
+## Technology Stack
+
+- Node.js and Express
+- ESM modules throughout (`import` / `export`, no CommonJS)
+- EJS for server-side rendered views
+- PostgreSQL, queried with `pg` and parameterized statements
+- `express-session` with `connect-pg-simple` for database-backed sessions
+- `bcrypt` for password hashing
+- `express-validator` for server-side form validation
+- Deployed on Render with a connected PostgreSQL database
+
+## Database Schema
+
+### Entity Relationship Diagram
+
+<!-- TODO: export the ERD from pgAdmin and place the image here -->
+
+_ERD image to be added._
+
+### Tables
+
+Built:
+
+- `roles` — available permission levels: `member`, `staff`, `admin`
+- `users` — account information, with a foreign key to `roles`
+- `categories` — game categories such as Strategy, Family, Party, or Mystery
+- `board_games` — catalog information for each board game, with a foreign key to `categories`
+- `game_copies` — individual physical copies and their conditions
+- `comments` — member-written comments on a game
+- `session` — session storage, created automatically by `connect-pg-simple`
+
+Planned:
+
+- `loans` — one row per borrowing, from request through return
+- `loan_status_history` — every status change made to a loan
+- `damage_reports` — missing pieces, damage, and repair information
+
+### Relationships
+
+- A role has many users; a user has one role.
+- A category has many board games; a board game belongs to one category.
+- A board game has many physical copies.
+- A user can write many comments, and a board game can have many comments.
+- Deleting a user or a board game cascades to its comments.
+- Planned: a user can create many loans, a physical copy can be used in many loans over time, and a loan has many status history records.
+
+### Seed Data
+
+`src/models/sql/seed.sql` runs on startup and is safe to re-run. It creates 7 categories, 11 board games, and 33 physical copies, plus the three roles and one test account per role. The test account passwords are stored as bcrypt hashes and are reapplied on every startup, so the documented credentials always work.
 
 ## User Roles
 
+Items marked with `*` are planned and not yet built.
+
 ### Member
 
-Members can:
-
 - Create an account and sign in
-- Browse and search the game catalog
-- View game details and published reviews
-- Request an available game
-- Cancel a pending request
-- View current loans and loan history
-- Write reviews after returning a game
-- Edit or delete their own reviews
+- Browse and sort the game catalog
+- View game details and published comments
+- Write comments about a game
+- Edit or delete their own comments*
+- Request an available game*
+- Cancel a pending request*
+- View current loans and loan history*
 
 ### Library Staff
 
-Library staff can:
-
-- View pending loan requests
-- Approve or reject requests
-- Record when a game is checked out
-- Record when a game is returned
-- Inspect the condition of returned games
-- Report missing pieces or damage
-- Mark copies as available, damaged, or in repair
-- View the loan history of a physical copy
+- Add, edit, and deactivate games and categories
+- View every comment
+- Flag or hide an inappropriate comment*
+- Reply to a comment*
+- View pending loan requests*
+- Approve or deny requests*
+- Record when a game is checked out*
+- Record when a game is returned*
+- Inspect the condition of returned games*
+- Report missing pieces or damage*
+- Mark copies as available, damaged, or in repair*
 
 ### Admin/Owner
 
-Administrators can:
-
-- Add, edit, deactivate, and manage games
-- Create and manage categories
-- Add and manage physical game copies
-- View and manage users
-- Assign or change user roles
-- Moderate or remove inappropriate reviews
-- View system activity and operational statistics
+- Everything library staff can do
+- View all users and assign or change their roles
+- Delete any comment
+- Add and manage physical game copies*
+- View system activity and operational statistics*
 
 ## Main Workflows
 
-### Loan Workflow
+### Loan Workflow (planned)
 
 ```text
-Available → Requested → Approved → Checked Out → Returned → Inspected
+Requested → Approved → Checked Out → Returned → Inspected
 ```
 
-Additional statuses may include:
+Additional statuses may include Denied, Cancelled, Overdue, and Needs Repair. Every change is recorded in `loan_status_history`, so a member can see where a request stands and how it got there.
 
-- Rejected
-- Cancelled
-- Overdue
-- Needs Repair
-
-### Review Workflow
+### Comment Moderation
 
 ```text
-Draft → Submitted → Approved → Published
+Posted → Visible → Flagged* → Hidden* or Deleted
 ```
 
-Reviews may be moderated before they become visible to the community.
+Comments are visible as soon as they are posted. Admins can delete any comment. Flagging and hiding are planned and will use the existing `active` column on `comments`.
 
 ### Typical Member Journey
 
 1. A member browses the catalog.
-2. The member opens a game's details page.
+2. The member opens a game's detail page.
 3. The member signs in or creates an account.
-4. The member requests a free loan.
-5. Library staff review and approve the request.
-6. The member picks up the game.
-7. Staff record the checkout.
-8. The member returns the game.
-9. Staff inspect the copy and update its condition.
-10. The game becomes available again, if no repair is needed.
-11. The member writes a review.
-
-## Application Pages
-
-### Public Pages
-
-- Home
-- Categories
-- Game Details
-- Login
-- Register
-
-### Member Pages
-
-- Member Dashboard
-- My Loans
-- Loan Details
-- My Reviews
-- Profile
-
-### Library Staff Pages
-
-- Staff Dashboard
-- Pending Requests
-- Active Loans
-- Return Inspection
-- Damage Reports
-
-### Admin Pages
-
-- Admin Dashboard
-- Manage Games
-- Create Game
-- Edit Game
-- Manage Categories
-- Create Category
-- Edit Cateogory
-- Manage Copies
-- Manage Users
-- Manage Reviews
+4. The member writes a comment about the game.
+5. The member requests a free loan.*
+6. Library staff review and approve the request.*
+7. Staff record the checkout when the member picks up the game.*
+8. The member returns the game.*
+9. Staff inspect the copy and update its condition.*
+10. The game becomes available again, if no repair is needed.*
 
 ## Navigation
+
+Public pages:
 
 - [Home](https://game-shelf-3tob.onrender.com/)
 - [Catalog](https://game-shelf-3tob.onrender.com/games)
 - [Game details](https://game-shelf-3tob.onrender.com/games/CATAN)
 - [Login](https://game-shelf-3tob.onrender.com/login)
 - [Registration](https://game-shelf-3tob.onrender.com/registration)
-- [Admin dashboard](https://game-shelf-3tob.onrender.com/admin)
-- [Member dashboard](https://game-shelf-3tob.onrender.com/member)
-- [Manage categories](https://game-shelf-3tob.onrender.com/admin/categories)
-- [Add category](https://game-shelf-3tob.onrender.com/admin/categories/add-category)
-- [Edit category](https://game-shelf-3tob.onrender.com/admin/categories/1/edit)
-- [Manage games](https://game-shelf-3tob.onrender.com/admin/games)
-- [Add game](https://game-shelf-3tob.onrender.com/admin/games/add-game)
-- [Edit game](https://game-shelf-3tob.onrender.com/admin/games/CATAN/edit)
-- [500 error page](https://game-shelf-3tob.onrender.com/test-error)
 - [404 error page](https://game-shelf-3tob.onrender.com/page-that-does-not-exist)
 
-## Data Model
+Requires signing in:
 
-The initial database will use PostgreSQL and include these related tables:
-
-- `users` — account information and user roles
-- `roles` — available permission levels
-- `games` — catalog information for each board game
-- `categories` — game categories such as Strategy, Family, Party, or Mystery
-- `game_copies` — individual physical copies and their conditions
-- `loan_requests` — requests and active or completed loans
-- `loan_status_history` — every status change made to a loan
-- `reviews` — member-generated ratings and written reviews
-- `damage_reports` — missing pieces, damage, and repair information
-
-Important relationships include:
-
-- A user can create many loan requests.
-- A game belongs to a category and can have multiple physical copies.
-- A physical copy can be used in many loans over time.
-- A loan request belongs to one member and one physical copy.
-- A loan has many status history records.
-- A member can write reviews for games they have borrowed.
-- Staff can create damage reports connected to returned loans.
+- [Dashboard](https://game-shelf-3tob.onrender.com/dashboard) — renders the member, staff, or admin view based on role
+- [Manage categories](https://game-shelf-3tob.onrender.com/dashboard/categories)
+- [Add category](https://game-shelf-3tob.onrender.com/dashboard/categories/add-category)
+- [Edit category](https://game-shelf-3tob.onrender.com/dashboard/categories/1/edit)
+- [Manage games](https://game-shelf-3tob.onrender.com/dashboard/games)
+- [Add game](https://game-shelf-3tob.onrender.com/dashboard/games/add-game)
+- [Edit game](https://game-shelf-3tob.onrender.com/dashboard/games/CATAN/edit)
+- [All comments](https://game-shelf-3tob.onrender.com/dashboard/all-comments)
+- [All users](https://game-shelf-3tob.onrender.com/dashboard/users)
 
 ## Course Requirements
 
-| Requirement | GameShelf Implementation |
-|---|---|
-| Related database tables | Users, games, copies, loans, reviews, categories, and reports |
-| Multiple user roles | Member, Library Staff, and Admin/Owner |
-| Authentication | Login, registration, sessions, and password hashing |
-| Authorization | Role-based access to member, staff, and admin features |
-| Server-side rendering | EJS views |
-| Dynamic routing | Routes such as `/games/:id` and `/loans/:id` |
-| CRUD operations | Games, categories, copies, reviews, users, and loan records |
-| User-generated content | Loan requests, ratings, and reviews |
-| Multi-stage workflow | Loan and review status workflows |
-| Admin dashboard | Catalog, users, inventory, reviews, and statistics |
-| Validation | Server-side validation for forms and user input |
-| Security | Parameterized queries and protected routes |
+| Requirement | GameShelf Implementation | Status |
+|---|---|---|
+| Related database tables | Roles, users, categories, board games, copies, comments | Built |
+| Normalized schema with foreign keys | Foreign keys on every relationship, cascade rules on comments | Built |
+| Multiple user roles | Member, Library Staff, Admin/Owner | Built |
+| Authentication | Registration, login, sessions, bcrypt password hashing | Built |
+| Server-side rendering | EJS views with layouts and partials | Built |
+| Dynamic routing | Routes such as `/games/:boardGameId` | Built |
+| MVC architecture | Separate models, views, and controllers | Built |
+| Global error handler | Centralized handler with 404 and 500 pages | Built |
+| Dynamic content management | Staff and admin manage games and categories | Built |
+| User-generated content | Game comments stored in the database | Built |
+| Admin dashboard | User list, role changes, comment moderation | Built |
+| Deployment | Render with a connected PostgreSQL database | Built |
+| Authorization | Role-based access to member, staff, and admin routes | Planned |
+| Multi-stage workflow | Loan status workflow with history tracking | Planned |
+| Validation | Server-side validation on every form | Partial |
 
-## Project Scope
-
-### Included in the MVP
-
-- Home page
-- Game catalog and categories
-- Game detail pages
-- Registration and login
-- Free loan requests
-- Loan approval, checkout, return, and inspection tracking
-- Member and admin dashboards
-- Reviews and basic moderation
-- PostgreSQL database
-- Deployment preparation for Render
-
-### Not Included Initially
-
-- Payments or online checkout
-- Shipping or delivery
-- Private messaging or real-time chat
-- Loans between individual users
-- Hourly reservations
-- Mobile application
-- Social media integrations
-- Complex image-upload management
-- Automatic late fees or fines
-
-## Planned Technology
-
-- Node.js
-- Express
-- EJS
-- PostgreSQL
-- `express-session`
-- `bcrypt`
-- Parameterized SQL queries
-- Render for deployment
-
-## Suggested Project Structure
+## Project Structure
 
 ```text
 game-shelf/
@@ -281,60 +219,51 @@ game-shelf/
 │   │   ├── catalog/
 │   │   ├── categories/
 │   │   ├── forms/
-│   │   └── games/
+│   │   ├── games/
+│   │   └── users/
 │   ├── middleware/
 │   ├── models/
 │   │   ├── catalog/
 │   │   ├── forms/
-│   │   └── sql/
+│   │   ├── sql/
+│   │   └── users/
 │   ├── utils/
 │   └── views/
 │       ├── dashboard/
-│       ├── damage-reports/
 │       ├── errors/
 │       ├── forms/
 │       └── partials/
 ├── server.js
 ├── nodemon.json
 ├── package.json
-├── package-lock.json
+├── pnpm-lock.yaml
 └── README.md
 ```
 
-## Development Roadmap
+## Known Limitations
 
-1. Set up Node.js, Express, EJS, and PostgreSQL.
-2. Create the database schema and seed data.
-3. Implement registration, login, password hashing, and sessions.
-4. Add authorization middleware for each role.
-5. Build the public catalog and game detail pages.
-6. Implement free loan requests.
-7. Add loan status history and member loan pages.
-8. Build the staff request, checkout, return, and inspection tools.
-9. Build the admin catalog and user management tools.
-10. Add reviews and review moderation.
-11. Add validation, error handling, and custom error pages.
-12. Test each role and workflow.
-13. Prepare the application for deployment on Render.
-14. Complete project documentation.
+- Dashboard routes are not yet protected by role. Any visitor can reach the game, category, user, and comment management pages, and the role-update endpoint is not restricted to admins. This is the next item to fix.
+- The loan workflow is not implemented. There is no `loans` table, and the request-to-borrow page is a template with no route behind it.
+- The "Damage Reports", "All Requests", and "My Requests" links in the navigation point to pages that do not exist yet.
+- Members cannot edit or delete their own comments; only an admin can delete a comment.
+- Dashboard statistics are placeholder zeros rather than live database counts.
+- The add and edit forms for games and categories have no server-side validation.
+- The `/test-error` route is still reachable in production and should be removed before submission.
+- Several view files are empty placeholders: the loan views, the damage report views, the copies page, and the 403 page.
 
-## Initial Seed Data
+## Not Included
 
-The first version does not need a large database. A practical starting point is:
-
-- 10 board games
-- 5 categories
-- 3 test members
-- 2 library staff users
-- 1 administrator
-- 5 sample loan requests
-- Several sample reviews
-
-The database stores catalog details, not complete game files or rulebooks. Each game can include a name, description, category, player count, duration, difficulty, recommended age, cover image URL, and copy availability.
+- Payments or online checkout
+- Shipping or delivery
+- Private messaging or real-time chat
+- Loans between individual users
+- Hourly reservations
+- Mobile application
+- Social media integrations
+- Complex image-upload management
+- Automatic late fees or fines
 
 ## Future Ideas
-
-Possible future features include:
 
 - Community recommendations and favorites
 - Popular-games lists
@@ -343,14 +272,42 @@ Possible future features include:
 - Expanded activity statistics
 - Fictional mystery case files as a new catalog category
 
-## Project Status
+## Deployment Journal
 
-GameShelf is in active development. The public catalog and game details use PostgreSQL, and administrators can manage games and categories. Registration and login use bcrypt and PostgreSQL-backed sessions. New users default to the `member` role, and after login users see a dashboard based on their role. The admin user list reads from the database. Loan workflows and dashboard statistics are still incomplete, and admin routes need access controls before production use.
+#### Week 8
 
-The next development milestones are:
+Set up the Express development environment by installing Node.js and Nodemon, creating server.js, configuring the server port and environment variables, and adding a route handler for the home page.
 
-- Add role-based authorization to admin and user-management routes
-- Build the loan request workflow and status history
-- Connect dashboard statistics to live data*
-- Complete game-copy and damage-report workflows
-- Add reviews, validation, and review moderation
+#### Week 9
+
+Added EJS views and connected them to Express routes. Implemented query-parameter sorting for the game catalog and centralized error handling.
+
+#### Week 10
+
+Connected the game catalog to PostgreSQL by creating seed.sql with the categories, board_games, and game_copies tables and replacing the in-memory game data with SQL queries. Built admin pages to list, add, edit, and activate or deactivate categories and games, and hid deactivated items from the public catalog. Added token-based CSS layouts for the admin, staff, and member dashboards, the login and registration forms, and data tables, and added routes to test the views.
+
+#### Week 11
+
+Implemented registration and login with role-based dashboards. After signing in, members see the member dashboard, while admins see the admin dashboard. Admins can also view the user list.
+
+### Week 12
+
+Added a staff role to the database and a staff dashboard, with role-based dashboard rendering and navigation. The admin user list can update users' roles. Added database-backed game comments: signed-in users can post comments, and the admin comments page shows the total and supports deletion. Aligned category and game management links, form actions, and redirects with the `/dashboard/...` routes. Created a request-to-borrow page template; loan submission and processing, along with role-based authorization for protected routes, still need to be completed.
+
+**Next Steps**
+
+- **Authorization:** add a `requireRole(...roles)` middleware, protect the staff and admin routes under `/dashboard`, and render the 403 page for signed-in users without permission.
+- **Loan tables:** create `loans` and `loan_status_history`, and add cascade or set-null rules to the existing foreign keys.
+- **Request a loan:** route the request-to-borrow page, handle `POST /loans`, and record the first status history entry.
+- **Member loans:** list a member's own loans at `/dashboard/my-loans`, and show a single loan with its full status history.
+- **Staff queue:** list pending requests at `/dashboard/all-requests`, and let staff approve or deny them.
+- **Checkout and return:** record checkout, return, and condition inspection, update each copy's condition and availability, and file damage reports.
+- **Comments:** let members edit and delete their own comments, let staff and admin reply, and flag or hide comments using the existing `active` column.
+- **Dashboards:** replace the placeholder counts with live queries for the member, staff, and admin views.
+- **Validation:** add server-side validation to the game, category, and loan forms, plus matching client-side attributes on every form.
+- **Security:** harden the session configuration, and remove the `/test-error` route before submission as well as testing accounts.
+- **Documentation:** add the pgAdmin ERD, and keep the known limitations list current.
+
+
+
+

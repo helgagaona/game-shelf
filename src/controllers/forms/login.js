@@ -4,9 +4,7 @@ import { Router } from 'express';
 
 const router = Router();
 
-/**
- * Validation rules for login form
- */
+// Validation rules for login form submission
 const loginValidation = [
     body('email')
         .trim()
@@ -19,11 +17,10 @@ const loginValidation = [
         .withMessage('Password is required')
 ];
 
+// Helper function to redirect to login page with error query parameter
 const invalidCredentialsRedirect = (res) => res.redirect('/login?error=invalid');
 
-/**
- * Display the login form.
- */
+// Route handler for displaying the login form.
 const showLoginForm = (req, res) => {
     const errors = req.query.error === 'invalid'
         ? { form: 'Invalid email or password' }
@@ -35,22 +32,30 @@ const showLoginForm = (req, res) => {
     });
 };
 
-/**
- * Process login form submission.
- */
+// LOGIN: Process for Login form submission, including validation and authentication
+    // This function handles the login process by validating the input, checking the user's credentials against the database, and managing the session upon successful login.
 const processLogin = async (req, res) => {
+
     // Check for validation errors
     const errors = validationResult(req);
 
     if (!errors.isEmpty()) {
+        // If validation fails save the errors in an array of objects with path and msg properties
         const validationDetails = errors.array().map(({ path, msg }) => ({ path, msg }));
+
+        // Log validation errors for debugging purposes
         console.error('Login validation failed:', validationDetails);
+
+        // Redirect to login page with error query parameter
         return invalidCredentialsRedirect(res);
     }
 
+    // Extract email and password from the request body
     const { email, password } = req.body;
 
+    // Attempt to:
     try {
+        // Find the user by email in the database
         const user = await findUserByEmail(email);
 
         if (!user) {
@@ -58,13 +63,15 @@ const processLogin = async (req, res) => {
             return invalidCredentialsRedirect(res);
         }
 
+        // Verify the provided password against the stored hashed password
         const passwordIsValid = await verifyPassword(password, user.password);
+
         if (!passwordIsValid) {
             console.warn('Login failed: invalid password');
             return invalidCredentialsRedirect(res);
         }
 
-        // SECURITY: Remove password from user object before storing in session
+        // SECURITY: Removes password from user object before storing in session
         delete user.password;
 
         req.session.user = {
@@ -74,23 +81,27 @@ const processLogin = async (req, res) => {
             created_at: user.created_at,
             role_name: user.role_name
         };
+
+        // Save the session and redirect to the dashboard (see showDashboard function for role-based rendering)
         return res.redirect('/dashboard');
     } catch (error) {
-        // Model functions do not catch errors, so handle them here
+
+        // Log any unexpected errors during the login process
         console.error('Error processing login:', error);
         return invalidCredentialsRedirect(res);
     }
 };
 
-/**
- * Handle user logout.
- * 
- * NOTE: connect.sid is the default session cookie name since we did not
- * specify a custom name when creating the session in server.js.
- */
+// LOGOUT: Process for logging out and destroying the session.
+    // This function handles the logout process by destroying the user's session and clearing the session cookie.
+    // It ensures that the user is redirected to the home page after logout, regardless of whether the session destruction was successful or not.
+
 const processLogout = (req, res) => {
-    // First, check if there is a session object on the request
+
+    // Check if there is a session object on the request
+
     if (!req.session) {
+
         // If no session exists, there's nothing to destroy,
         // so we just redirect the user back to the home page
         return res.redirect('/');
@@ -99,22 +110,17 @@ const processLogout = (req, res) => {
     // Call destroy() to remove this session from the store (PostgreSQL in our case)
     req.session.destroy((err) => {
         if (err) {
+
             // If something goes wrong while removing the session from the database:
             console.error('Error destroying session:', err);
 
-            /**
-             * Clear the session cookie from the browser anyway, so the client
-             * does not keep sending an invalid session ID.
-             */
+            // Clear the session cookie from the browser anyway, so the client
+            // does not keep sending an invalid session ID.
             res.clearCookie('connect.sid');
 
-            /** 
-             * Normally we would respond with a 500 error since logout did not fully succeed.
-             * Example: return res.status(500).send('Error logging out');
-             * 
-             * Since this is a practice site, we will redirect to the home page anyway.
-             */
-            return res.redirect('/');
+            // TODO: Test
+            // Redirect the user to a generic error page (500 Internal Server Error)
+            return res.redirect('/errors/500');
         }
 
         // If session destruction succeeded, clear the session cookie from the browser
@@ -125,18 +131,22 @@ const processLogout = (req, res) => {
     });
 };
 
-/**
- * Display protected dashboard (requires login).
- */
+// DASHBOARD: Show the dashboard page based on user role (admin or member).
 const showDashboard = (req, res) => {
+
+    // Check if the user is logged in by verifying the presence of a user object in the session
     const user = req.session?.user;
     const sessionData = req.session;
 
+    // If no user is found in the session, redirect to the login page
     if (!user) {
         return res.redirect('/login');
     }
 
+    // SECURITY: Ensure password is not present in user object or session data
     const userHasPassword = Object.hasOwn(user, 'password');
+
+    // SECURITY: Ensure password is not present in sessionData.user object
     const sessionUserHasPassword = Object.hasOwn(sessionData.user, 'password');
 
     if (userHasPassword) {
@@ -150,13 +160,36 @@ const showDashboard = (req, res) => {
         delete sessionData.user.password;
     }
 
+    // Determine the user is an admin member based on their role_name property
     const isAdmin = user.role_name === 'admin';
 
-    return res.render(isAdmin ? 'dashboard/admin' : 'dashboard/member', {
-        title: isAdmin ? 'Admin Dashboard' : 'Member Dashboard',
+    // Determine if the user is a staff member based on their role_name property
+    const isStaff = user.role_name === 'staff';
+
+    // Determine the view to render based on the user's role
+    const view = isAdmin
+
+    // If the user is an admin, render the admin dashboard view.
+        ? 'dashboard/admin'
+
+        // If the user is a staff member, render the staff dashboard view.
+        : isStaff
+            ? 'dashboard/staff'
+
+            // If the user is neither an admin nor a staff member, render the member dashboard view.
+            : 'dashboard/member';
+
+    // Render the appropriate dashboard view with the title, user information, and session data.
+    return res.render(view, {
+        title: isAdmin
+            ? 'Admin Dashboard'
+            : isStaff
+                ? 'Staff Dashboard'
+                : 'Member Dashboard',
         user,
         sessionData
     });
+        
 };
 
 // Routes
