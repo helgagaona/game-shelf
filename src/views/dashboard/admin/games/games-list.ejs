@@ -40,7 +40,7 @@
             <td><%= game.difficulty %></td>
             <td><%= game.players %></td>
             <td><%= game.playTime %></td>
-            <td class="col-number"><%= game.availableCount %> / <%= game.copyCount %></td>
+            <td class="col-number"><a href="/dashboard/games/<%= game.id %>/copies"><%= game.availableCount %> / <%= game.copyCount %></a></td>
             <td><span class="status-badge <%= game.isActive ? '' : 'status-badge--inactive' %>"><%= game.isActive ? 'Active' : 'Inactive' %></span></td>
             <td>
               <div class="row-actions">

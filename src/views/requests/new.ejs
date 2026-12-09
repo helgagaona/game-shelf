@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<%
+  const availableCopies = Number(boardGame.available || 0);
+%>
+<main class="game-page request-page">
+  <div class="game-navigation">
+    <a class="link" href="/games/<%= boardGame.id %>">&larr; Back to game details</a>
+  </div>
+
+  <section class="request" aria-labelledby="request-title">
+    <h5>Borrowing</h5>
+    <h2 id="request-title">Confirm your request</h2>
+    <p class="request-intro">Send this request to our staff for review. We’ll let you know when it’s approved; it isn’t a confirmed loan yet.</p>
+
+    <article class="request-card" aria-label="Game request summary">
+      <img class="request-card__image" src="<%= boardGame.image %>" alt="<%= boardGame.title %>">
+
+      <div class="request-card__info">
+        <p class="request-card__eyebrow">Game you’re requesting</p>
+        <h3><%= boardGame.title %></h3>
+        <p class="request-card__meta"><%= boardGame.players %> <span aria-hidden="true">·</span> <%= boardGame.playTime %></p>
+        <p class="request-card__availability">
+          <strong>Available:</strong> <%= availableCopies %> <%= availableCopies === 1 ? 'copy' : 'copies' %>
+        </p>
+      </div>
+
+      <form class="request-card__actions" action="/requests" method="post">
+        <input type="hidden" name="gameId" value="<%= boardGame.id %>">
+        <button type="submit" class="primary-btn" <%= availableCopies === 0 ? 'disabled' : '' %>>Send request</button>
+        <a class="secondary-btn" href="/games/<%= boardGame.id %>">Cancel</a>
+      </form>
+    </article>
+  </section>
+</main>
+<%- include('../partials/footer') %>

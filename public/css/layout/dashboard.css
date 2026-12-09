@@ -1,67 +1,77 @@
 /* layout/dashboard.css: how the admin dashboard sections are arranged.
    Structure only. The look of avatars, stat cards and panels lives in components/dashboard.css. */
 
-/* Profile: avatar | name, role, email | actions */
-.dashboard-profile {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-6);
+main.dashboard {
+    .dashboard-profile {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-5) var(--space-6);
+        padding-bottom: var(--space-6);
 
-    .profile-details {
-        flex: 1 1 16rem;
-        min-width: 0;
+        .profile-details {
+            flex: 1 1 16rem;
+            min-width: 0;
 
-        h5 {
-            margin: 0 0 var(--space-2);
+            h5 {
+                margin: 0 0 var(--space-2);
+            }
+
+            h2 {
+                margin: 0 0 var(--space-2);
+            }
+
+            p {
+                margin: var(--space-1) 0 0;
+            }
         }
+
+        .actions {
+            margin-left: auto;
+        }
+    }
+
+    .dashboard-profile ~ section {
+        margin-top: var(--space-8);
+        padding-top: var(--space-6);
 
         h2 {
-            margin: 0 0 var(--space-2);
-        }
-
-        p {
-            margin: var(--space-1) 0 0;
+            margin: 0 0 var(--space-5);
         }
     }
 
-    .actions {
-        margin-left: auto;
+    .dashboard-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--layout-stat-min)), 1fr));
+        gap: var(--space-4);
+        margin: 0;
+        padding: 0;
     }
-}
 
-/* Row of summary numbers */
-.dashboard-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--layout-stat-min)), 1fr));
-    gap: var(--space-4);
-    margin: 0;
-}
+    .dashboard-panels {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--layout-panel-min)), 1fr));
+        gap: var(--space-6);
+        align-items: stretch;
+    }
 
-/* "Needs your attention" panels: as many columns as fit, equal heights per row */
-.dashboard-panels {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--layout-panel-min)), 1fr));
-    gap: var(--space-6);
-    align-items: stretch;
-}
+    .dashboard-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--layout-stat-min)), 1fr));
+        gap: var(--space-4);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
 
-/* Manage shortcuts */
-.dashboard-links {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--layout-stat-min)), 1fr));
-    gap: var(--space-4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
+    .table-wrap {
+        margin-bottom: var(--space-6);
+    }
 
-.table-wrap {
-    margin-bottom: var(--space-6);
-}
-.list-info {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-    justify-content: space-between;
+    .list-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+        justify-content: space-between;
+    }
 }

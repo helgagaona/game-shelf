@@ -26,6 +26,44 @@
             gap: var(--space-6);
             align-items: center;
 
+            .account-menu {
+                position: relative;
+            }
+
+            .account-menu__trigger {
+                color: var(--ink);
+                cursor: pointer;
+                list-style: none;
+                border-bottom: var(--border-width) dotted var(--gold-lo);
+
+                &::-webkit-details-marker {
+                    display: none;
+                }
+
+                &::after {
+                    content: "";
+                    display: inline-block;
+                    margin-left: var(--space-2);
+                    border-top: var(--border-width-control) solid var(--gold);
+                    border-right: var(--border-width-control) solid transparent;
+                    border-left: var(--border-width-control) solid transparent;
+                    vertical-align: middle;
+                    transition: transform var(--transition-control);
+                }
+
+            }
+
+            .account-menu[open] .account-menu__trigger,
+            .account-menu__trigger:hover,
+            .account-menu__trigger:focus-visible {
+                border-bottom: var(--border-width) solid var(--gold);
+                color: var(--gold-hi);
+            }
+
+            .account-menu[open] .account-menu__trigger::after {
+                transform: rotate(180deg);
+            }
+
             a:not(.third-btn) {
                 color: var(--ink);
                 text-decoration: none;
@@ -36,6 +74,33 @@
             a:not(.third-btn)[aria-current="page"] {
                 border-bottom: var(--border-width) solid var(--gold);
                 color: var(--gold-hi);
+            }
+
+            .account-menu__dropdown {
+                position: absolute;
+                top: calc(100% + var(--space-2));
+                right: 0;
+                z-index: 1;
+                display: grid;
+                min-width: 10rem;
+                padding: var(--space-2);
+                border: var(--border-width) solid var(--rule);
+                border-radius: var(--radius-control);
+                background: var(--card);
+
+                a {
+                    display: block;
+                    padding: var(--space-2) var(--space-3);
+                    border: 0;
+                    color: var(--ink);
+                    text-decoration: none;
+
+                    &:hover,
+                    &:focus-visible {
+                        background: var(--gold-wash);
+                        color: var(--gold-hi);
+                    }
+                }
             }
         }
     }

@@ -2,16 +2,15 @@
 
 main {
     max-width: var(--content-width-home);
-    padding: var(--space-8) 0 var(--space-16);
     margin: 0 auto;
-    width: 80%;
+    margin-top: var(--space-6);
 
     
 }
 
 section {
-    padding: var(--space-10) 0;
     border-bottom: var(--border-width) solid var(--rule);
+    
 }
 body {
     background: radial-gradient(ellipse at 50% -10%, rgba(201, 154, 46, 0.2), transparent 55%), var(--page);

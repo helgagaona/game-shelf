@@ -15,6 +15,7 @@
 @import url('layout/errors.css') layer(layout);
 @import url('layout/games-catalog.css') layer(layout);
 @import url('layout/dashboard.css') layer(layout);
+@import url('layout/requests.css') layer(layout);
 
 /* Components */
 @import url('components/navigation.css') layer(components);

@@ -22,7 +22,7 @@ const getCommentsByGameId = async (gameId) => {
 const getAllComments = async () => {
     const query = `
         SELECT comments.id,
-            users.name AS "authorName",
+            users.email AS "authorEmail",
             board_games.title AS "gameTitle",
             comments.content,
             comments.created_at AS "createdAt",
@@ -36,6 +36,7 @@ const getAllComments = async () => {
     const { rows } = await db.query(query);
     return rows;
 };
+
 
 const addComment = async ({ userId, gameId, content }) => {
     const query = `

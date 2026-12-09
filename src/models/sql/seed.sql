@@ -7,8 +7,7 @@ BEGIN;
 -- Tables
 -- ---------------------------------------------------------------------------
 
--- One row per category (Strategy, Mystery, ...). Replaces the repeated
--- category strings in catalog.js.
+-- Categories Table
 CREATE TABLE IF NOT EXISTS categories (
     id   SERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL UNIQUE,
@@ -16,8 +15,7 @@ CREATE TABLE IF NOT EXISTS categories (
     is_active BOOLEAN NOT NULL DEFAULT TRUE
 );
 
--- One row per board game. Mirrors the objects in catalog.js:
---   id, title, description, players, playTime, difficulty, category, available, image
+-- Board Games table
 CREATE TABLE IF NOT EXISTS board_games (
     id          VARCHAR(50)  PRIMARY KEY,                 -- slug used in the URL, e.g. 'TICKET-TO-RIDE'
     title       VARCHAR(100) NOT NULL,
@@ -36,7 +34,6 @@ CREATE TABLE IF NOT EXISTS board_games (
 -- so add anything new here. Safe to run on every startup.
 ALTER TABLE board_games ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
 
--- One row per physical copy of a board game. Each copy has a unique copy_number for that game.
 -- Game Copies Table
 CREATE TABLE IF NOT EXISTS game_copies (
     id          SERIAL PRIMARY KEY,
@@ -52,7 +49,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_game_copies_game_copy
 -- Speeds up the "sort/filter by category" queries
 CREATE INDEX IF NOT EXISTS idx_board_games_category ON board_games(category_id);
 
--- Roles table for user roles (member, staff, admin)
+-- Roles Table for user roles (member, staff, admin)
 CREATE TABLE IF NOT EXISTS roles (
     id SERIAL PRIMARY KEY,
     role_name VARCHAR(50) UNIQUE NOT NULL,
@@ -109,6 +106,65 @@ CREATE TABLE IF NOT EXISTS comments (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     active BOOLEAN NOT NULL DEFAULT TRUE
 );
+
+-- Requests Table
+CREATE TABLE IF NOT EXISTS requests (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER     NOT NULL REFERENCES users(id)        ON DELETE CASCADE,
+    game_id VARCHAR(50) NOT NULL REFERENCES board_games(id)  ON DELETE RESTRICT,
+    copy_id INTEGER              REFERENCES game_copies(id)  ON DELETE SET NULL,
+
+    -- The current status of the request.
+    status VARCHAR(20) NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'approved', 'denied', 'cancelled',
+                          'checked_out', 'returned', 'inspected')),
+
+    request_date  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    approved_date TIMESTAMP,
+    checkout_date TIMESTAMP,
+
+    -- The due_date is automatically calculated based on the checkout_date.
+    -- Using "generated always as" ensures it is always up-to-date. 
+    -- "Stored" means the value is physically stored in the table.
+    due_date      TIMESTAMP GENERATED ALWAYS AS (checkout_date + INTERVAL '10 days') STORED,
+
+    returned_date TIMESTAMP,
+    staff_notes   TEXT                     
+);
+
+-- Foreign Key Constraints for Existing Tables
+
+ALTER TABLE board_games DROP CONSTRAINT IF EXISTS board_games_category_id_fkey;
+ALTER TABLE board_games ADD  CONSTRAINT board_games_category_id_fkey
+    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT;
+
+ALTER TABLE game_copies DROP CONSTRAINT IF EXISTS game_copies_game_id_fkey;
+ALTER TABLE game_copies ADD  CONSTRAINT game_copies_game_id_fkey
+    FOREIGN KEY (game_id) REFERENCES board_games(id) ON DELETE CASCADE;
+
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_id_fkey;
+ALTER TABLE users ADD  CONSTRAINT users_role_id_fkey
+    FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE RESTRICT;
+
+-- Indexes for the requests table
+CREATE INDEX IF NOT EXISTS idx_requests_user   ON requests(user_id);
+CREATE INDEX IF NOT EXISTS idx_requests_status ON requests(status);
+
+-- Request Status History Request
+
+CREATE TABLE IF NOT EXISTS request_status_history (
+    id SERIAL PRIMARY KEY,
+    request_id INTEGER NOT NULL REFERENCES requests(id) ON DELETE CASCADE,
+    status VARCHAR(20) NOT NULL,
+    -- The changed_by column references the user who made the status change. If a user is removed, the history record will retain the user as NULL.
+    changed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    note TEXT,
+    changed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Indexes for the request_status_history table
+CREATE INDEX IF NOT EXISTS idx_request_history_request
+    ON request_status_history(request_id);
 
 COMMIT;
 

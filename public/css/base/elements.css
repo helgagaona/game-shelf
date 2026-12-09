@@ -22,7 +22,7 @@ h1 {
 }
 
 h2 {
-    margin: 0 0 var(--space-6);
+    margin: 0;
     font-size: var(--font-size-heading);
 }
 
@@ -37,4 +37,12 @@ h5 {
     font-size: var(--font-size-eyebrow);
     letter-spacing: var(--letter-spacing-eyebrow);
     text-transform: uppercase;
+}
+a {
+    color: var(--gold-hi);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
 }

@@ -1,0 +1,89 @@
+<%- include('../partials/header') %>
+<%
+  const statusLabels = {
+    pending: 'Pending review',
+    approved: 'Approved',
+    denied: 'Declined',
+    cancelled: 'Cancelled',
+    checked_out: 'Checked out',
+    returned: 'Returned',
+    inspected: 'Inspected'
+  };
+%>
+<main>
+  <h2>My requests</h2>
+  <p>Track the status of the game requests you have submitted.</p>
+
+  <% if (requests.length === 0) { %>
+    <section class="panel" aria-labelledby="empty-requests-title">
+      <h3 id="empty-requests-title">No requests yet</h3>
+      <p>You can browse the catalog and request a game whenever you find one you like.</p>
+      <a class="primary-btn" href="/games">Browse the catalog</a>
+    </section>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Game</th>
+            <th scope="col">Request ID</th>
+            <th scope="col">Status</th>
+            <th scope="col">Requested</th>
+            <th scope="col">Due</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% requests.forEach(request => { %>
+            <%
+              const statusClass = ['denied', 'cancelled'].includes(request.status)
+                ? 'status-badge status-badge--inactive'
+                : 'status-badge';
+            %>
+            <tr>
+              <td>
+                <div class="cell-game">
+                  <span><%= request.gameTitle %></span>
+                </div>
+              </td>
+              <td>
+                <div class="cell-request-id">
+                  <span><%= request.id %></span>
+                </div>
+              </td>
+              <td>
+                <span class="<%= statusClass %>"><%= statusLabels[request.status] %></span>
+              </td>
+              <td>
+                <time datetime="<%= new Date(request.requestDate).toISOString() %>">
+                  <%= new Date(request.requestDate).toLocaleDateString() %>
+                </time>
+              </td>
+              <td>
+                <% if (request.dueDate) { %>
+                  <time datetime="<%= new Date(request.dueDate).toISOString() %>">
+                    <%= new Date(request.dueDate).toLocaleDateString() %>
+                  </time>
+                <% } else { %>
+                  -
+                <% } %>
+              </td>
+              <td>
+                <% if (request.status === 'pending') { %>
+                  <div class="row-actions">
+                    <form action="/requests/<%= request.id %>/cancel" method="post">
+                      <button class="link-btn" type="submit">Cancel</button>
+                    </form>
+                  </div>
+                <% } else { %>
+                  -
+                <% } %>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</main>
+<%- include('../partials/footer') %>

@@ -8,6 +8,36 @@
   margin: 0;
 }
 
+/* 403 */
+.forbidden-container {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  max-width: var(--content-width-copy);
+  margin: var(--space-10) auto;
+  padding: var(--space-8);
+  border: var(--border-width) solid var(--panel-border);
+  border-radius: var(--radius-control);
+  background: var(--panel-bg);
+  text-align: center;
+
+  h1 {
+    margin: 0;
+    color: var(--gold-hi);
+    font-size: var(--font-size-heading);
+  }
+
+  p:not(.error-code) {
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .actions {
+    justify-content: center;
+    margin-top: var(--space-2);
+  }
+}
+
 /* 404 */
 .books-container {
   width: 100%;

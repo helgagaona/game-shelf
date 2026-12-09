@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><%= title %> | Gameshelf</title>
+<link rel="icon" href="/images/favicon_io/favicon.ico" type="image/x-icon">
 <%- renderStyles() %>
 <%- renderScripts() %>
 
@@ -31,34 +32,42 @@
   <div class="header-layout">
     <a class="site-logo" href="/">Gameshelf</a>
     <nav class="site-nav" aria-label="Main">
+
       <a href="/games">The catalog</a>
 
-      <!-- Only visible to staff and admin -->
-        <% if (userRole === 'staff' || userRole === 'admin') { %>
-            <a href="/dashboard/damage-reports">Damage Reports</a>
-            <a href="/dashboard/categories">All Categories</a>
-            <a href="/dashboard/games">All Games</a>
+      <!-- Staff and admin tools -->
+      <% if (userRole === 'staff' || userRole === 'admin') { %>
+        <details class="account-menu">
+          <summary class="account-menu__trigger">Manage</summary>
+          <div class="account-menu__dropdown">
             <a href="/dashboard/all-requests">All Requests</a>
+            <a href="/dashboard/damage-reports">Damage Reports</a>
+            <a href="/dashboard/games">All Games</a>
+            <a href="/dashboard/categories">All Categories</a>
             <a href="/dashboard/all-comments">All Comments</a>
-        <% } %>
-        <!-- Only visible to admin -->
-        <% if (userRole === 'admin') { %>
-            <a href="/dashboard/users">All Users</a>
-        <% } %>
-        
-        <!-- Only visible when logged in -->
-        <% if (isLoggedIn) { %>
-            <a href="/dashboard">Dashboard</a>
-            <a href="/dashboard/my-loans">My Requests</a>
-            <a href="/logout">Logout</a>
-        <% } %>
+            <!-- Admin-only tools -->
+            <% if (userRole === 'admin') { %>
+                <a href="/dashboard/users">All Users</a>
+            <% } %>
+          </div>
+        </details>
+      <% } %>
 
-      <!-- Only visible when NOT logged in -->
-        <% if (!isLoggedIn) { %>
-            <a href="/login">Login</a>
-            <a class="third-btn" href="/registration">Join</a>
-        <% } %>
-        
+      <% if (isLoggedIn) { %>
+        <details class="account-menu">
+          <summary class="account-menu__trigger"><%= userName %></summary>
+          <div class="account-menu__dropdown">
+            <a href="/dashboard/my-requests">My Requests</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/dashboard/profile">Profile</a>
+            <a href="/logout">Logout</a>
+          </div>
+        </details>
+      <% } else { %>
+        <a href="/login">Login</a>
+        <a class="third-btn" href="/registration">Join</a>
+      <% } %>
+
     </nav>
   </div>
 </header>

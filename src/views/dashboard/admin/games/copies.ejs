@@ -1,1 +1,44 @@
-hysical copies of one game: condition, status, add a copy
+<%- include('../../../partials/header') %>
+<main>
+  <section aria-labelledby="copies-title">
+    <div class="list-header">
+      <div>
+        <h2 id="copies-title">Physical copies</h2>
+        <p>Manage copies of <strong><%= game.title %></strong>.</p>
+        <p><%= game.availableCount %> of <%= game.copyCount %> copies available</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table" aria-label="Physical copies of <%= game.title %>">
+        <thead>
+          <tr>
+            <th scope="col">Copy ID</th>
+            <th scope="col">Condition</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (copies.length === 0) { %>
+            <tr>
+              <td colspan="3">No physical copies have been added.</td>
+            </tr>
+          <% } else { %>
+            <% copies.forEach(copy => { %>
+              <tr>
+                <td><%= copy.copy_number %></td>
+                <td><%= copy.condition %></td>
+                <td>
+                  <span class="status-badge <%= copy.availability_status ? '' : 'status-badge--inactive' %>">
+                    <%= copy.availability_status ? 'Available' : 'Unavailable' %>
+                  </span>
+                </td>
+              </tr>
+            <% }); %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<%- include('../../../partials/footer') %>

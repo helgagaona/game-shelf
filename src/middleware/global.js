@@ -48,6 +48,7 @@ const setHeadAssetsFunctionality = (res) => {
 const addLocalVariables = (req, res, next) => {
     // Set current year for use in templates
     res.locals.currentYear = new Date().getFullYear();
+    res.locals.userName = req.session?.user?.name || 'Gameshelf User';
 
     // Make NODE_ENV available to all templates
     res.locals.NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production';
